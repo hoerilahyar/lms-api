@@ -2,12 +2,13 @@ package router
 
 import (
 	"github.com/gin-gonic/gin"
+	"github.com/hoerilahyar/lms-api/internal/config"
 	"github.com/hoerilahyar/lms-api/internal/middleware"
 	apiv1 "github.com/hoerilahyar/lms-api/internal/router/api"
 	"gorm.io/gorm"
 )
 
-func SetupRouter(db *gorm.DB) *gin.Engine {
+func SetupRouter(db *gorm.DB, cfg *config.Config) *gin.Engine {
 	r := gin.New()
 
 	// Global middleware
@@ -63,7 +64,7 @@ func SetupRouter(db *gorm.DB) *gin.Engine {
 	// API Versioning
 	api := r.Group("/api")
 	{
-		apiv1.RoutesV1(api.Group("/v1"), db)
+		apiv1.RoutesV1(api.Group("/v1"), db, cfg)
 	}
 
 	return r

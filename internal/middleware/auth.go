@@ -2,62 +2,96 @@ package middleware
 
 import (
 	"net/http"
-	"strings"
 
 	"github.com/gin-gonic/gin"
 	"github.com/golang-jwt/jwt/v5"
+
+	"github.com/hoerilahyar/lms-api/pkg/response"
 )
 
 const (
 	UserIDKey      = "user_id"
-	UserRoleKey    = "user_role"
+	UserEmailKey   = "user_email"
+	UserRolesKey   = "roles"
 	PermissionsKey = "permissions"
 )
 
-type JWTClaims struct {
-	Role        string   `json:"role"`
+type AccessClaims struct {
+	UserID      uint64   `json:"user_id"`
+	Roles       []string `json:"roles"`
 	Permissions []string `json:"permissions"`
 	jwt.RegisteredClaims
 }
 
 func AuthMiddleware(secret []byte) gin.HandlerFunc {
 	return func(c *gin.Context) {
-		if len(secret) == 0 {
-			c.AbortWithStatusJSON(http.StatusInternalServerError, gin.H{
-				"error": "authentication_not_configured",
-			})
+		tokenString := c.GetHeader("Authorization")
+
+		if tokenString == "" {
+			response.Error(
+				c,
+				http.StatusUnauthorized,
+				"Authorization token is required",
+			)
+			c.Abort()
 			return
 		}
 
-		header := c.GetHeader("Authorization")
-		parts := strings.SplitN(header, " ", 2)
-		if len(parts) != 2 || !strings.EqualFold(parts[0], "Bearer") {
-			unauthorized(c, "missing_or_invalid_authorization_header")
+		const prefix = "Bearer "
+
+		if len(tokenString) <= len(prefix) ||
+			tokenString[:len(prefix)] != prefix {
+			response.Error(
+				c,
+				http.StatusUnauthorized,
+				"Invalid authorization format",
+			)
+			c.Abort()
 			return
 		}
 
-		claims := &JWTClaims{}
-		token, err := jwt.ParseWithClaims(parts[1], claims, func(token *jwt.Token) (any, error) {
-			if token.Method.Alg() != jwt.SigningMethodHS256.Alg() {
-				return nil, jwt.ErrTokenSignatureInvalid
-			}
-			return secret, nil
-		}, jwt.WithValidMethods([]string{jwt.SigningMethodHS256.Alg()}))
-		if err != nil || token == nil || !token.Valid || claims.Subject == "" {
-			unauthorized(c, "invalid_or_expired_token")
+		tokenString = tokenString[len(prefix):]
+
+		claims := &AccessClaims{}
+
+		token, err := jwt.ParseWithClaims(
+			tokenString,
+			claims,
+			func(token *jwt.Token) (interface{}, error) {
+				if token.Method != jwt.SigningMethodHS256 {
+					return nil, jwt.ErrSignatureInvalid
+				}
+
+				return secret, nil
+			},
+		)
+
+		if err != nil || !token.Valid {
+			response.Error(
+				c,
+				http.StatusUnauthorized,
+				"Invalid or expired token",
+			)
+			c.Abort()
 			return
 		}
 
-		c.Set(UserIDKey, claims.Subject)
-		c.Set(UserRoleKey, claims.Role)
+		if claims.UserID == 0 {
+			response.Error(
+				c,
+				http.StatusUnauthorized,
+				"Invalid user identity",
+			)
+			c.Abort()
+			return
+		}
+
+		// Store authenticated identity in Gin context.
+		c.Set(UserIDKey, claims.UserID)
+		c.Set(UserEmailKey, claims.Subject)
+		c.Set(UserRolesKey, claims.Roles)
 		c.Set(PermissionsKey, claims.Permissions)
+
 		c.Next()
 	}
-}
-
-func unauthorized(c *gin.Context, message string) {
-	c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{
-		"error":   "unauthorized",
-		"message": message,
-	})
 }

@@ -77,7 +77,7 @@ func run() error {
 	logger.Log.Info("Database connected successfully")
 
 	// Setup router
-	r := router.SetupRouter(db)
+	r := router.SetupRouter(db, cfg)
 
 	// HTTP server configuration
 	serverAddr := cfg.Server.Host + ":" + cfg.Server.Port
