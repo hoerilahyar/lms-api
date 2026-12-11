@@ -42,17 +42,6 @@ func (r *Repository) FindByID(id uint64) (*Role, error) {
 	return &item, nil
 }
 
-func (r *Repository) FindByCode(code string) (*Role, error) {
-	var item Role
-
-	err := r.db.Where("code = ?", code).First(&item).Error
-	if err != nil {
-		return nil, err
-	}
-
-	return &item, nil
-}
-
 func (r *Repository) FindPermissionsByIDs(
 	ids []uint64,
 ) ([]permission.Permission, error) {
@@ -66,17 +55,17 @@ func (r *Repository) FindPermissionsByIDs(
 	return permissions, err
 }
 
-func (r *Repository) Update(item *Role) error {
-	return r.db.Save(item).Error
-}
-
-func (r *Repository) ReplacePermissions(
-	item *Role,
-	permissions []permission.Permission,
-) error {
-	return r.db.Model(item).
-		Association("Permissions").
-		Replace(permissions)
+// The update saves the role and, if requested, changes permissions atomically.
+func (r *Repository) Update(item *Role, replace bool, permissions []permission.Permission) error {
+	return r.db.Transaction(func(tx *gorm.DB) error {
+		if err := tx.Omit("Permissions").Save(item).Error; err != nil {
+			return err
+		}
+		if !replace {
+			return nil
+		}
+		return tx.Model(item).Association("Permissions").Replace(permissions)
+	})
 }
 
 func (r *Repository) Delete(id uint64) error {

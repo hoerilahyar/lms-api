@@ -16,7 +16,7 @@ func loadCORSConfig() CORSConfig {
 			"GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS",
 		}),
 		AllowedHeaders: getEnvSlice("CORS_ALLOWED_HEADERS", []string{
-			"Authorization", "Content-Type", "X-Request-ID",
+			"Authorization", "Content-Type", "X-Request-ID", "Idempotency-Key",
 		}),
 		AllowCredentials: getEnvBool("CORS_ALLOW_CREDENTIALS", true),
 	}

@@ -2,10 +2,11 @@ package middleware
 
 import (
 	"context"
-	"net/http"
 	"time"
 
 	"github.com/gin-gonic/gin"
+	"github.com/hoerilahyar/lms-api/pkg/apperror"
+	"github.com/hoerilahyar/lms-api/pkg/response"
 )
 
 func Timeout(duration time.Duration) gin.HandlerFunc {
@@ -22,9 +23,7 @@ func Timeout(duration time.Duration) gin.HandlerFunc {
 		c.Next()
 
 		if ctx.Err() == context.DeadlineExceeded && !c.Writer.Written() {
-			c.AbortWithStatusJSON(http.StatusGatewayTimeout, gin.H{
-				"error": "request_timeout",
-			})
+			response.Error(c, apperror.ErrTimeout)
 		}
 	}
 }

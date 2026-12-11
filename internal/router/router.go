@@ -1,8 +1,11 @@
 package router
 
 import (
+	"net/http"
+
 	"github.com/gin-gonic/gin"
 	"github.com/hoerilahyar/lms-api/internal/config"
+	"github.com/hoerilahyar/lms-api/internal/database"
 	"github.com/hoerilahyar/lms-api/internal/middleware"
 	apiv1 "github.com/hoerilahyar/lms-api/internal/router/api"
 	"gorm.io/gorm"
@@ -19,24 +22,12 @@ func SetupRouter(db *gorm.DB, cfg *config.Config) *gin.Engine {
 		middleware.SecurityHeaders(
 			middleware.SecurityConfig{},
 		),
-		middleware.CORS(
-			middleware.CORSConfig{
-				AllowedOrigins: []string{
-					"http://localhost:3000",
-				},
-				AllowedMethods: []string{
-					"GET", "POST", "PUT",
-					"PATCH", "DELETE", "OPTIONS",
-				},
-				AllowedHeaders: []string{
-					"Authorization",
-					"Content-Type",
-					"X-Request-ID",
-					"Idempotency-Key",
-				},
-				AllowCredentials: true,
-			},
-		),
+		middleware.CORS(middleware.CORSConfig{
+			AllowedOrigins:   cfg.CORS.AllowedOrigins,
+			AllowedMethods:   cfg.CORS.AllowedMethods,
+			AllowedHeaders:   cfg.CORS.AllowedHeaders,
+			AllowCredentials: cfg.CORS.AllowCredentials,
+		}),
 	)
 
 	// Disable trusted proxies unless explicitly configured
@@ -44,19 +35,15 @@ func SetupRouter(db *gorm.DB, cfg *config.Config) *gin.Engine {
 
 	// Health check
 	r.GET("/health", func(c *gin.Context) {
-		sqlDB, err := db.DB()
+		status, dbStatus, code := "ok", "connected", http.StatusOK
 
-		dbStatus := "connected"
-		statusCode := 200
-
-		if err != nil || sqlDB.Ping() != nil {
-			dbStatus = "disconnected"
-			statusCode = 503
+		if err := database.CheckPostgres(db); err != nil {
+			status, dbStatus, code = "unavailable", "disconnected", http.StatusServiceUnavailable
 		}
 
-		c.JSON(statusCode, gin.H{
-			"status":   "ok",
-			"service":  "lms-api",
+		c.JSON(code, gin.H{
+			"status":   status,
+			"service":  cfg.App.Name,
 			"database": dbStatus,
 		})
 	})

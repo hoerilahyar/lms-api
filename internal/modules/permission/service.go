@@ -5,11 +5,13 @@ import (
 	"strings"
 
 	"gorm.io/gorm"
+
+	"github.com/hoerilahyar/lms-api/pkg/apperror"
 )
 
 var (
-	ErrPermissionNotFound   = errors.New("permission not found")
-	ErrPermissionCodeExists = errors.New("permission code already registered")
+	ErrPermissionNotFound   = apperror.ErrPermissionNotFound
+	ErrPermissionCodeExists = apperror.ErrDuplicate.WithMessage("Permission code already exists")
 )
 
 type Service struct {

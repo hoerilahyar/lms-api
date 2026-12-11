@@ -1,11 +1,12 @@
 package middleware
 
 import (
-	"net/http"
 	"sync"
 	"time"
 
 	"github.com/gin-gonic/gin"
+	"github.com/hoerilahyar/lms-api/pkg/apperror"
+	"github.com/hoerilahyar/lms-api/pkg/response"
 )
 
 type rateEntry struct {
@@ -71,9 +72,7 @@ func RateLimiter(cfg RateLimitConfig) gin.HandlerFunc {
 
 		if count > cfg.Limit {
 			c.Header("Retry-After", itoa(int(cfg.Window.Seconds())))
-			c.AbortWithStatusJSON(http.StatusTooManyRequests, gin.H{
-				"error": "rate_limit_exceeded",
-			})
+			response.Error(c, apperror.ErrTooManyRequests)
 			return
 		}
 		c.Next()

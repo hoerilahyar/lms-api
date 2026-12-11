@@ -1,80 +1,72 @@
 package user_permission_override
 
 import (
-	"errors"
-	"strconv"
-
 	"github.com/gin-gonic/gin"
+	"github.com/hoerilahyar/lms-api/pkg/httpx"
 	"github.com/hoerilahyar/lms-api/pkg/response"
-	"gorm.io/gorm"
 )
 
-type Handler struct{ s *Service }
+type Handler struct {
+	service *Service
+}
 
-func NewHandler(s *Service) *Handler { return &Handler{s} }
+func NewHandler(service *Service) *Handler {
+	return &Handler{service: service}
+}
+
+// GET /users/:id/permission-overrides
 func (h *Handler) List(c *gin.Context) {
-	uid, ok := parse(c, "id")
+	userID, ok := httpx.ParamID(c, "id")
 	if !ok {
 		return
 	}
-	v, e := h.s.List(uid)
-	if e != nil {
-		h.fail(c, e)
+
+	result, err := h.service.List(userID)
+	if err != nil {
+		response.Error(c, err)
 		return
 	}
-	response.Success(c, 200, "Permission overrides retrieved successfully", v)
+
+	response.OK(c, "Permission overrides retrieved successfully", result)
 }
+
+// PUT /users/:id/permission-overrides
 func (h *Handler) Replace(c *gin.Context) {
-	uid, ok := parse(c, "id")
+	userID, ok := httpx.ParamID(c, "id")
 	if !ok {
 		return
 	}
-	var q SetRequest
-	if e := c.ShouldBindJSON(&q); e != nil {
-		response.ValidationError(c, 400, "Invalid request", e.Error())
+
+	var req SetRequest
+	if !httpx.BindJSON(c, &req) {
 		return
 	}
-	if e := h.s.Replace(uid, q); e != nil {
-		h.fail(c, e)
+
+	result, err := h.service.Replace(userID, req)
+	if err != nil {
+		response.Error(c, err)
 		return
 	}
-	v, e := h.s.List(uid)
-	if e != nil {
-		h.fail(c, e)
-		return
-	}
-	response.Success(c, 200, "Permission overrides updated successfully", v)
+
+	response.OK(c, "Permission overrides updated successfully", result)
 }
-func (h *Handler) Delete(c *gin.Context) {
-	uid, ok := parse(c, "id")
+
+// DELETE /users/:id/permission-overrides/:permission_id
+func (h *Handler) Remove(c *gin.Context) {
+	userID, ok := httpx.ParamID(c, "id")
 	if !ok {
 		return
 	}
-	pid, ok := parse(c, "permission_id")
+
+	permissionID, ok := httpx.ParamID(c, "permission_id")
 	if !ok {
 		return
 	}
-	if e := h.s.Delete(uid, pid); e != nil {
-		h.fail(c, e)
+
+	if err := h.service.Remove(userID, permissionID); err != nil {
+		response.Error(c, err)
 		return
 	}
-	response.Success(c, 200, "Permission override deleted successfully", nil)
-}
-func parse(c *gin.Context, k string) (uint64, bool) {
-	v, e := strconv.ParseUint(c.Param(k), 10, 64)
-	if e != nil || v == 0 {
-		response.Error(c, 400, "Invalid ID")
-		return 0, false
-	}
-	return v, true
-}
-func (h *Handler) fail(c *gin.Context, e error) {
-	switch {
-	case errors.Is(e, gorm.ErrRecordNotFound), errors.Is(e, ErrNotFound):
-		response.Error(c, 404, e.Error())
-	case errors.Is(e, ErrPermissionNotFound):
-		response.Error(c, 400, e.Error())
-	default:
-		response.Error(c, 500, "Internal server error")
-	}
+
+	response.OK(c, "Permission override deleted successfully", nil)
 }

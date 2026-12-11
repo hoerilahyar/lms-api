@@ -5,14 +5,14 @@ import "time"
 type CreateRoleRequest struct {
 	Name          string   `json:"name" binding:"required,min=3,max=100"`
 	Code          string   `json:"code" binding:"required,min=3,max=50"`
-	Description   string   `json:"description"`
+	Description   string   `json:"description" binding:"max=255"`
 	PermissionIDs []uint64 `json:"permission_ids"`
 }
 
 type UpdateRoleRequest struct {
-	Name          string   `json:"name" binding:"required,min=3,max=100"`
-	Description   string   `json:"description"`
-	PermissionIDs []uint64 `json:"permission_ids"`
+	Name          string    `json:"name" binding:"required,min=3,max=100"`
+	Description   string    `json:"description" binding:"max=255"`
+	PermissionIDs *[]uint64 `json:"permission_ids"`
 }
 
 type RoleResponse struct {

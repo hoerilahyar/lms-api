@@ -1,0 +1,2147 @@
+{
+  "info": {
+    "_postman_id": "f8af3506-0ab4-47ab-baaa-abc7f38a6be4",
+    "name": "LMS API",
+    "description": "Combined Auth and Users API collection for lms-api. Import this single file. Run Auth > Login first; token variables are saved automatically.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "56404823",
+    "_collection_link": "https://go.postman.co/collection/56404823-f8af3506-0ab4-47ab-baaa-abc7f38a6be4?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Login returns HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "if (pm.response.code === 200 && json.data) {",
+                  "  if (json.data.access_token) pm.collectionVariables.set('access_token', json.data.access_token);",
+                  "  if (json.data.refresh_token) pm.collectionVariables.set('refresh_token', json.data.refresh_token);",
+                  "  if (json.data.user && json.data.user.id) pm.collectionVariables.set('user_id', String(json.data.user.id));",
+                  "}",
+                  "pm.test('Access and refresh tokens are present', function () {",
+                  "  pm.expect(json.data && json.data.access_token).to.be.a('string').and.not.empty;",
+                  "  pm.expect(json.data && json.data.refresh_token).to.be.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@lms.local\",\n  \"password\": \"Password123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Public endpoint. Login; saves access_token, refresh_token, and user_id as collection variables."
+          },
+          "response": [
+            {
+              "name": "Login Successful",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"admin@lms.local\",\n  \"password\": \"Password123!\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/v1/auth/login",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "auth",
+                    "login"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "Referrer-Policy",
+                  "value": "strict-origin-when-cross-origin"
+                },
+                {
+                  "key": "X-Content-Type-Options",
+                  "value": "nosniff"
+                },
+                {
+                  "key": "X-Frame-Options",
+                  "value": "DENY"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "d8f3b78a2095498bcff8f7aa41b72da4"
+                },
+                {
+                  "key": "X-Xss-Protection",
+                  "value": "0"
+                },
+                {
+                  "key": "Date",
+                  "value": "Wed, 09 Dec 2026 07:10:19 GMT"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "1018"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"data\": {\n    \"user\": {\n      \"id\": 1,\n      \"name\": \"System Administrator\",\n      \"email\": \"admin@lms.local\",\n      \"roles\": [\n        \"admin\"\n      ],\n      \"permissions\": [\n        \"course.create\",\n        \"course.delete\",\n        \"course.enroll\",\n        \"course.read\",\n        \"course.update\",\n        \"permission.read\",\n        \"role.create\",\n        \"role.delete\",\n        \"role.read\",\n        \"role.update\",\n        \"user.create\",\n        \"user.delete\",\n        \"user.read\",\n        \"user.update\"\n      ]\n    },\n    \"access_token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoxLCJyb2xlcyI6WyJhZG1pbiJdLCJwZXJtaXNzaW9ucyI6WyJjb3Vyc2UuY3JlYXRlIiwiY291cnNlLmRlbGV0ZSIsImNvdXJzZS5lbnJvbGwiLCJjb3Vyc2UucmVhZCIsImNvdXJzZS51cGRhdGUiLCJwZXJtaXNzaW9uLnJlYWQiLCJyb2xlLmNyZWF0ZSIsInJvbGUuZGVsZXRlIiwicm9sZS5yZWFkIiwicm9sZS51cGRhdGUiLCJ1c2VyLmNyZWF0ZSIsInVzZXIuZGVsZXRlIiwidXNlci5yZWFkIiwidXNlci51cGRhdGUiXSwic3ViIjoiYWRtaW5AbG1zLmxvY2FsIiwiZXhwIjoxNzk2ODAzODE5LCJuYmYiOjE3OTY4MDAyMTksImlhdCI6MTc5NjgwMDIxOX0.eC7hzakxYWlNvK1F9jbsq_MI6sJyesx6xQamTXyI53Y\",\n    \"refresh_token\": \"QCV0o3w7qABPboDEXJOJ6038-gcfk4_aFQ8cKt0F1Ds\",\n    \"token_type\": \"Bearer\",\n    \"expires_at\": \"2026-12-09T15:10:19.562890515+07:00\"\n  },\n  \"message\": \"Login successful\"\n}"
+            },
+            {
+              "name": "Login  Failed",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"admin@lms.local\",\n  \"password\": \"Password123s!\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/v1/auth/login",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "auth",
+                    "login"
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "Referrer-Policy",
+                  "value": "strict-origin-when-cross-origin"
+                },
+                {
+                  "key": "X-Content-Type-Options",
+                  "value": "nosniff"
+                },
+                {
+                  "key": "X-Frame-Options",
+                  "value": "DENY"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "9065e3d316f418586c42a7b9e4f5cb50"
+                },
+                {
+                  "key": "X-Xss-Protection",
+                  "value": "0"
+                },
+                {
+                  "key": "Date",
+                  "value": "Wed, 09 Dec 2026 07:15:29 GMT"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "55"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Invalid email or password\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Refresh Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Refresh returns HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "if (pm.response.code === 200 && json.data) {",
+                  "  if (json.data.access_token) pm.collectionVariables.set('access_token', json.data.access_token);",
+                  "  if (json.data.refresh_token) pm.collectionVariables.set('refresh_token', json.data.refresh_token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh_token\": \"{{refresh_token}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/refresh",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "refresh"
+              ]
+            },
+            "description": "Uses the current refresh token. Saves the rotated access and refresh tokens."
+          },
+          "response": [
+            {
+              "name": "Refresh Token Success",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"refresh_token\": \"{{refresh_token}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/v1/auth/refresh",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "auth",
+                    "refresh"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "Referrer-Policy",
+                  "value": "strict-origin-when-cross-origin"
+                },
+                {
+                  "key": "X-Content-Type-Options",
+                  "value": "nosniff"
+                },
+                {
+                  "key": "X-Frame-Options",
+                  "value": "DENY"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "7a7d5ec2b4bff3d473d803f0a1a60a7e"
+                },
+                {
+                  "key": "X-Xss-Protection",
+                  "value": "0"
+                },
+                {
+                  "key": "Date",
+                  "value": "Wed, 09 Dec 2026 07:11:35 GMT"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "1030"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"data\": {\n    \"user\": {\n      \"id\": 1,\n      \"name\": \"System Administrator\",\n      \"email\": \"admin@lms.local\",\n      \"roles\": [\n        \"admin\"\n      ],\n      \"permissions\": [\n        \"course.create\",\n        \"course.delete\",\n        \"course.enroll\",\n        \"course.read\",\n        \"course.update\",\n        \"permission.read\",\n        \"role.create\",\n        \"role.delete\",\n        \"role.read\",\n        \"role.update\",\n        \"user.create\",\n        \"user.delete\",\n        \"user.read\",\n        \"user.update\"\n      ]\n    },\n    \"access_token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoxLCJyb2xlcyI6WyJhZG1pbiJdLCJwZXJtaXNzaW9ucyI6WyJjb3Vyc2UuY3JlYXRlIiwiY291cnNlLmRlbGV0ZSIsImNvdXJzZS5lbnJvbGwiLCJjb3Vyc2UucmVhZCIsImNvdXJzZS51cGRhdGUiLCJwZXJtaXNzaW9uLnJlYWQiLCJyb2xlLmNyZWF0ZSIsInJvbGUuZGVsZXRlIiwicm9sZS5yZWFkIiwicm9sZS51cGRhdGUiLCJ1c2VyLmNyZWF0ZSIsInVzZXIuZGVsZXRlIiwidXNlci5yZWFkIiwidXNlci51cGRhdGUiXSwic3ViIjoiYWRtaW5AbG1zLmxvY2FsIiwiZXhwIjoxNzk2ODAzODk1LCJuYmYiOjE3OTY4MDAyOTUsImlhdCI6MTc5NjgwMDI5NX0.afJksLEw_of9pzVtG3zXT5DGFPJ1Sk5MSXxiEiIdijI\",\n    \"refresh_token\": \"J9SH7m9D2UaFvFrmPZewkHITAFnQk82dx2rcGrp2FJg\",\n    \"token_type\": \"Bearer\",\n    \"expires_at\": \"2026-12-09T15:11:35.849711014+07:00\"\n  },\n  \"message\": \"Token refreshed successfully\"\n}"
+            },
+            {
+              "name": "Refresh Token Invalid",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"refresh_token\": \"{{refresh_token}}s\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/v1/auth/refresh",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "auth",
+                    "refresh"
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "Referrer-Policy",
+                  "value": "strict-origin-when-cross-origin"
+                },
+                {
+                  "key": "X-Content-Type-Options",
+                  "value": "nosniff"
+                },
+                {
+                  "key": "X-Frame-Options",
+                  "value": "DENY"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "fb21dfea38b38b1eea144c566b0d95e9"
+                },
+                {
+                  "key": "X-Xss-Protection",
+                  "value": "0"
+                },
+                {
+                  "key": "Date",
+                  "value": "Wed, 09 Dec 2026 07:16:06 GMT"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "62"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Invalid or expired refresh token\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Logout",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Logout returns HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) {",
+                  "  pm.collectionVariables.unset('access_token');",
+                  "  pm.collectionVariables.unset('refresh_token');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh_token\": \"{{refresh_token}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/logout",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "logout"
+              ]
+            },
+            "description": "Requires access token. Revokes refresh token; access token remains valid until expiry in the current implementation."
+          },
+          "response": [
+            {
+              "name": "Logout Successful",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"refresh_token\": \"{{refresh_token}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/v1/auth/logout",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "auth",
+                    "logout"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "Referrer-Policy",
+                  "value": "strict-origin-when-cross-origin"
+                },
+                {
+                  "key": "X-Content-Type-Options",
+                  "value": "nosniff"
+                },
+                {
+                  "key": "X-Frame-Options",
+                  "value": "DENY"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "ec23af430cc5f0e2837e754ed28ac40a"
+                },
+                {
+                  "key": "X-Xss-Protection",
+                  "value": "0"
+                },
+                {
+                  "key": "Date",
+                  "value": "Wed, 09 Dec 2026 07:13:48 GMT"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "31"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"message\": \"Logout successful\"\n}"
+            },
+            {
+              "name": "Logout Failed",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"refresh_token\": \"{{refresh_token}}sd\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/v1/auth/logout",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "auth",
+                    "logout"
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "Referrer-Policy",
+                  "value": "strict-origin-when-cross-origin"
+                },
+                {
+                  "key": "X-Content-Type-Options",
+                  "value": "nosniff"
+                },
+                {
+                  "key": "X-Frame-Options",
+                  "value": "DENY"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "c56387c31e9955b82ad08b22792f1eb3"
+                },
+                {
+                  "key": "X-Xss-Protection",
+                  "value": "0"
+                },
+                {
+                  "key": "Date",
+                  "value": "Wed, 09 Dec 2026 07:16:51 GMT"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "62"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Invalid or expired refresh token\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "Get My Profile",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/users/profile",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "users",
+                "profile"
+              ]
+            },
+            "description": "Returns the authenticated user's profile."
+          },
+          "response": [
+            {
+              "name": "Invalid Identity",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/users/profile",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "users",
+                    "profile"
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "Referrer-Policy",
+                  "value": "strict-origin-when-cross-origin"
+                },
+                {
+                  "key": "X-Content-Type-Options",
+                  "value": "nosniff"
+                },
+                {
+                  "key": "X-Frame-Options",
+                  "value": "DENY"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "388ef636875c364ce075bc735634cc7b"
+                },
+                {
+                  "key": "X-Xss-Protection",
+                  "value": "0"
+                },
+                {
+                  "key": "Date",
+                  "value": "Wed, 09 Dec 2026 07:17:27 GMT"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "51"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"message\": \"Invalid user identity\",\n  \"success\": false\n}"
+            },
+            {
+              "name": "Successful",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/users/profile",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "users",
+                    "profile"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "Referrer-Policy",
+                  "value": "strict-origin-when-cross-origin"
+                },
+                {
+                  "key": "X-Content-Type-Options",
+                  "value": "nosniff"
+                },
+                {
+                  "key": "X-Frame-Options",
+                  "value": "DENY"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "f1cb7789b59d766fb65df2bb20a9cc9e"
+                },
+                {
+                  "key": "X-Xss-Protection",
+                  "value": "0"
+                },
+                {
+                  "key": "Date",
+                  "value": "Wed, 09 Dec 2026 07:29:44 GMT"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "254"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": true,\n    \"message\": \"Profile retrieved successfully\",\n    \"data\": {\n        \"id\": 1,\n        \"name\": \"System Administrator\",\n        \"email\": \"admin@lms.local\",\n        \"roles\": [\n            {\n                \"id\": 1,\n                \"name\": \"Administrator\",\n                \"code\": \"admin\",\n                \"permissions\": [\n                    {\n                        \"id\": 1,\n                        \"name\": \"Read Users\",\n                        \"code\": \"user.read\"\n                    },\n                    {\n                        \"id\": 2,\n                        \"name\": \"Create Users\",\n                        \"code\": \"user.create\"\n                    },\n                    {\n                        \"id\": 3,\n                        \"name\": \"Update Users\",\n                        \"code\": \"user.update\"\n                    },\n                    {\n                        \"id\": 4,\n                        \"name\": \"Delete Users\",\n                        \"code\": \"user.delete\"\n                    },\n                    {\n                        \"id\": 5,\n                        \"name\": \"Read Roles\",\n                        \"code\": \"role.read\"\n                    },\n                    {\n                        \"id\": 6,\n                        \"name\": \"Create Roles\",\n                        \"code\": \"role.create\"\n                    },\n                    {\n                        \"id\": 7,\n                        \"name\": \"Update Roles\",\n                        \"code\": \"role.update\"\n                    },\n                    {\n                        \"id\": 8,\n                        \"name\": \"Delete Roles\",\n                        \"code\": \"role.delete\"\n                    },\n                    {\n                        \"id\": 9,\n                        \"name\": \"Read Permissions\",\n                        \"code\": \"permission.read\"\n                    },\n                    {\n                        \"id\": 10,\n                        \"name\": \"Read Courses\",\n                        \"code\": \"course.read\"\n                    },\n                    {\n                        \"id\": 11,\n                        \"name\": \"Create Courses\",\n                        \"code\": \"course.create\"\n                    },\n                    {\n                        \"id\": 12,\n                        \"name\": \"Update Courses\",\n                        \"code\": \"course.update\"\n                    },\n                    {\n                        \"id\": 13,\n                        \"name\": \"Delete Courses\",\n                        \"code\": \"course.delete\"\n                    },\n                    {\n                        \"id\": 14,\n                        \"name\": \"Enroll Courses\",\n                        \"code\": \"course.enroll\"\n                    }\n                ]\n            }\n        ],\n        \"permissions\": [\n            {\n                \"id\": 11,\n                \"name\": \"Create Courses\",\n                \"code\": \"course.create\"\n            },\n            {\n                \"id\": 13,\n                \"name\": \"Delete Courses\",\n                \"code\": \"course.delete\"\n            },\n            {\n                \"id\": 14,\n                \"name\": \"Enroll Courses\",\n                \"code\": \"course.enroll\"\n            },\n            {\n                \"id\": 10,\n                \"name\": \"Read Courses\",\n                \"code\": \"course.read\"\n            },\n            {\n                \"id\": 12,\n                \"name\": \"Update Courses\",\n                \"code\": \"course.update\"\n            },\n            {\n                \"id\": 9,\n                \"name\": \"Read Permissions\",\n                \"code\": \"permission.read\"\n            },\n            {\n                \"id\": 6,\n                \"name\": \"Create Roles\",\n                \"code\": \"role.create\"\n            },\n            {\n                \"id\": 8,\n                \"name\": \"Delete Roles\",\n                \"code\": \"role.delete\"\n            },\n            {\n                \"id\": 5,\n                \"name\": \"Read Roles\",\n                \"code\": \"role.read\"\n            },\n            {\n                \"id\": 7,\n                \"name\": \"Update Roles\",\n                \"code\": \"role.update\"\n            },\n            {\n                \"id\": 2,\n                \"name\": \"Create Users\",\n                \"code\": \"user.create\"\n            },\n            {\n                \"id\": 4,\n                \"name\": \"Delete Users\",\n                \"code\": \"user.delete\"\n            },\n            {\n                \"id\": 1,\n                \"name\": \"Read Users\",\n                \"code\": \"user.read\"\n            },\n            {\n                \"id\": 3,\n                \"name\": \"Update Users\",\n                \"code\": \"user.update\"\n            }\n        ],\n        \"permission_overrides\": [],\n        \"is_active\": true,\n        \"created_at\": \"2026-12-09T13:52:20.106095+07:00\",\n        \"updated_at\": \"2026-12-09T13:52:20.106095+07:00\"\n    }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get All Users",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/users",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "users"
+              ]
+            },
+            "description": "Requires user.read permission."
+          },
+          "response": [
+            {
+              "name": "Successful",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/users",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "users"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "Referrer-Policy",
+                  "value": "strict-origin-when-cross-origin"
+                },
+                {
+                  "key": "X-Content-Type-Options",
+                  "value": "nosniff"
+                },
+                {
+                  "key": "X-Frame-Options",
+                  "value": "DENY"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "dd918d3e02fd85c24a79c7b13a75e3a9"
+                },
+                {
+                  "key": "X-Xss-Protection",
+                  "value": "0"
+                },
+                {
+                  "key": "Date",
+                  "value": "Wed, 09 Dec 2026 07:57:24 GMT"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "981"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Users retrieved successfully\",\n  \"data\": [\n    {\n      \"id\": 1,\n      \"name\": \"System Administrator\",\n      \"email\": \"admin@lms.local\",\n      \"roles\": [],\n      \"permissions\": [],\n      \"permission_overrides\": [],\n      \"is_active\": true,\n      \"created_at\": \"2026-12-09T13:52:20.106095+07:00\",\n      \"updated_at\": \"2026-12-09T13:52:20.106095+07:00\"\n    },\n    {\n      \"id\": 2,\n      \"name\": \"Hoeril Ahyar\",\n      \"email\": \"hoeril@lms.local\",\n      \"roles\": [],\n      \"permissions\": [],\n      \"permission_overrides\": [],\n      \"is_active\": true,\n      \"created_at\": \"2026-12-09T13:52:20.106095+07:00\",\n      \"updated_at\": \"2026-12-09T13:52:20.106095+07:00\"\n    },\n    {\n      \"id\": 3,\n      \"name\": \"Instructor Demo\",\n      \"email\": \"instructor@lms.local\",\n      \"roles\": [],\n      \"permissions\": [],\n      \"permission_overrides\": [],\n      \"is_active\": true,\n      \"created_at\": \"2026-12-09T13:52:20.106095+07:00\",\n      \"updated_at\": \"2026-12-09T13:52:20.106095+07:00\"\n    },\n    {\n      \"id\": 4,\n      \"name\": \"Student Demo\",\n      \"email\": \"student@lms.local\",\n      \"roles\": [],\n      \"permissions\": [],\n      \"permission_overrides\": [],\n      \"is_active\": true,\n      \"created_at\": \"2026-12-09T13:52:20.106095+07:00\",\n      \"updated_at\": \"2026-12-09T13:52:20.106095+07:00\"\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get User By ID",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/users/{{user_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "users",
+                "{{user_id}}"
+              ]
+            },
+            "description": "Requires user.read permission."
+          },
+          "response": [
+            {
+              "name": "Successful",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/users/{{user_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "users",
+                    "{{user_id}}"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "Referrer-Policy",
+                  "value": "strict-origin-when-cross-origin"
+                },
+                {
+                  "key": "X-Content-Type-Options",
+                  "value": "nosniff"
+                },
+                {
+                  "key": "X-Frame-Options",
+                  "value": "DENY"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "5430c39a8c7535977108cd53aa872d3c"
+                },
+                {
+                  "key": "X-Xss-Protection",
+                  "value": "0"
+                },
+                {
+                  "key": "Date",
+                  "value": "Wed, 09 Dec 2026 07:59:10 GMT"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "1854"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"User retrieved successfully\",\n  \"data\": {\n    \"id\": 1,\n    \"name\": \"System Administrator\",\n    \"email\": \"admin@lms.local\",\n    \"roles\": [\n      {\n        \"id\": 1,\n        \"name\": \"Administrator\",\n        \"code\": \"admin\",\n        \"permissions\": [\n          {\n            \"id\": 1,\n            \"name\": \"Read Users\",\n            \"code\": \"user.read\"\n          },\n          {\n            \"id\": 2,\n            \"name\": \"Create Users\",\n            \"code\": \"user.create\"\n          },\n          {\n            \"id\": 3,\n            \"name\": \"Update Users\",\n            \"code\": \"user.update\"\n          },\n          {\n            \"id\": 4,\n            \"name\": \"Delete Users\",\n            \"code\": \"user.delete\"\n          },\n          {\n            \"id\": 5,\n            \"name\": \"Read Roles\",\n            \"code\": \"role.read\"\n          },\n          {\n            \"id\": 6,\n            \"name\": \"Create Roles\",\n            \"code\": \"role.create\"\n          },\n          {\n            \"id\": 7,\n            \"name\": \"Update Roles\",\n            \"code\": \"role.update\"\n          },\n          {\n            \"id\": 8,\n            \"name\": \"Delete Roles\",\n            \"code\": \"role.delete\"\n          },\n          {\n            \"id\": 9,\n            \"name\": \"Read Permissions\",\n            \"code\": \"permission.read\"\n          },\n          {\n            \"id\": 10,\n            \"name\": \"Read Courses\",\n            \"code\": \"course.read\"\n          },\n          {\n            \"id\": 11,\n            \"name\": \"Create Courses\",\n            \"code\": \"course.create\"\n          },\n          {\n            \"id\": 12,\n            \"name\": \"Update Courses\",\n            \"code\": \"course.update\"\n          },\n          {\n            \"id\": 13,\n            \"name\": \"Delete Courses\",\n            \"code\": \"course.delete\"\n          },\n          {\n            \"id\": 14,\n            \"name\": \"Enroll Courses\",\n            \"code\": \"course.enroll\"\n          }\n        ]\n      }\n    ],\n    \"permissions\": [\n      {\n        \"id\": 11,\n        \"name\": \"Create Courses\",\n        \"code\": \"course.create\"\n      },\n      {\n        \"id\": 13,\n        \"name\": \"Delete Courses\",\n        \"code\": \"course.delete\"\n      },\n      {\n        \"id\": 14,\n        \"name\": \"Enroll Courses\",\n        \"code\": \"course.enroll\"\n      },\n      {\n        \"id\": 10,\n        \"name\": \"Read Courses\",\n        \"code\": \"course.read\"\n      },\n      {\n        \"id\": 12,\n        \"name\": \"Update Courses\",\n        \"code\": \"course.update\"\n      },\n      {\n        \"id\": 9,\n        \"name\": \"Read Permissions\",\n        \"code\": \"permission.read\"\n      },\n      {\n        \"id\": 6,\n        \"name\": \"Create Roles\",\n        \"code\": \"role.create\"\n      },\n      {\n        \"id\": 8,\n        \"name\": \"Delete Roles\",\n        \"code\": \"role.delete\"\n      },\n      {\n        \"id\": 5,\n        \"name\": \"Read Roles\",\n        \"code\": \"role.read\"\n      },\n      {\n        \"id\": 7,\n        \"name\": \"Update Roles\",\n        \"code\": \"role.update\"\n      },\n      {\n        \"id\": 2,\n        \"name\": \"Create Users\",\n        \"code\": \"user.create\"\n      },\n      {\n        \"id\": 4,\n        \"name\": \"Delete Users\",\n        \"code\": \"user.delete\"\n      },\n      {\n        \"id\": 1,\n        \"name\": \"Read Users\",\n        \"code\": \"user.read\"\n      },\n      {\n        \"id\": 3,\n        \"name\": \"Update Users\",\n        \"code\": \"user.update\"\n      }\n    ],\n    \"permission_overrides\": [],\n    \"is_active\": true,\n    \"created_at\": \"2026-12-09T13:52:20.106095+07:00\",\n    \"updated_at\": \"2026-12-09T13:52:20.106095+07:00\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Create User",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"New Student2\",\n  \"email\": \"new.student2@lms.local\",\n  \"password\": \"Password123!\",\n  \"role\": \"student\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/users",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "users"
+              ]
+            },
+            "description": "Requires user.create permission. Do not allow untrusted callers to assign privileged roles."
+          },
+          "response": [
+            {
+              "name": "Successful",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"New Student2\",\n  \"email\": \"new.student2@lms.local\",\n  \"password\": \"Password123!\",\n  \"role\": \"student\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/v1/users",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "users"
+                  ]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "Referrer-Policy",
+                  "value": "strict-origin-when-cross-origin"
+                },
+                {
+                  "key": "X-Content-Type-Options",
+                  "value": "nosniff"
+                },
+                {
+                  "key": "X-Frame-Options",
+                  "value": "DENY"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "b5dc8959349561bd5c0b45fdae45e2b5"
+                },
+                {
+                  "key": "X-Xss-Protection",
+                  "value": "0"
+                },
+                {
+                  "key": "Date",
+                  "value": "Wed, 09 Dec 2026 07:59:31 GMT"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "298"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"User created successfully\",\n  \"data\": {\n    \"id\": 9,\n    \"name\": \"New Student2\",\n    \"email\": \"new.student2@lms.local\",\n    \"roles\": [],\n    \"permissions\": [],\n    \"permission_overrides\": [],\n    \"is_active\": true,\n    \"created_at\": \"2026-12-09T14:59:31.774309511+07:00\",\n    \"updated_at\": \"2026-12-09T14:59:31.774309511+07:00\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update User",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Updated Student\",\n  \"email\": \"new.student@lms.local\",\n  \"role\": \"student\",\n  \"is_active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/users/{{user_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "users",
+                "{{user_id}}"
+              ]
+            },
+            "description": "Requires user.update permission. Adjust body if your DTO changes."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete User",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/users/{{user_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "users",
+                "{{user_id}}"
+              ]
+            },
+            "description": "Requires user.delete permission."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "User Role",
+      "item": [
+        {
+          "name": "Get User Roles",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/users/{{user_id}}/roles",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "users",
+                "{{user_id}}",
+                "roles"
+              ]
+            },
+            "description": "Requires user.read."
+          },
+          "response": []
+        },
+        {
+          "name": "Replace User Roles",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role_ids\": [\n    1,\n    2\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/users/{{user_id}}/roles",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "users",
+                "{{user_id}}",
+                "roles"
+              ]
+            },
+            "description": "Requires user.role.manage. Replaces all roles; [] clears all."
+          },
+          "response": []
+        },
+        {
+          "name": "Remove User Role",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/users/{{user_id}}/roles/{{role_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "users",
+                "{{user_id}}",
+                "roles",
+                "{{role_id}}"
+              ]
+            },
+            "description": "Requires user.role.manage."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "User Permission",
+      "item": [
+        {
+          "name": "Get Effective Permissions",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/users/{{user_id}}/permissions",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "users",
+                "{{user_id}}",
+                "permissions"
+              ]
+            },
+            "description": "Requires user.read. Calculated from role permissions and overrides; no user_permissions table."
+          },
+          "response": [
+            {
+              "name": "Success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/users/{{user_id}}/permissions",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "users",
+                    "{{user_id}}",
+                    "permissions"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "Referrer-Policy",
+                  "value": "strict-origin-when-cross-origin"
+                },
+                {
+                  "key": "X-Content-Type-Options",
+                  "value": "nosniff"
+                },
+                {
+                  "key": "X-Frame-Options",
+                  "value": "DENY"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "841a542904cb73520b5970d77a23e8ae"
+                },
+                {
+                  "key": "X-Xss-Protection",
+                  "value": "0"
+                },
+                {
+                  "key": "Date",
+                  "value": "Thu, 10 Dec 2026 08:01:53 GMT"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "965"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Effective permissions retrieved successfully\",\n  \"data\": {\n    \"user_id\": 1,\n    \"permissions\": [\n      {\n        \"id\": 11,\n        \"name\": \"Create Courses\",\n        \"code\": \"course.create\"\n      },\n      {\n        \"id\": 13,\n        \"name\": \"Delete Courses\",\n        \"code\": \"course.delete\"\n      },\n      {\n        \"id\": 14,\n        \"name\": \"Enroll Courses\",\n        \"code\": \"course.enroll\"\n      },\n      {\n        \"id\": 10,\n        \"name\": \"Read Courses\",\n        \"code\": \"course.read\"\n      },\n      {\n        \"id\": 12,\n        \"name\": \"Update Courses\",\n        \"code\": \"course.update\"\n      },\n      {\n        \"id\": 9,\n        \"name\": \"Read Permissions\",\n        \"code\": \"permission.read\"\n      },\n      {\n        \"id\": 6,\n        \"name\": \"Create Roles\",\n        \"code\": \"role.create\"\n      },\n      {\n        \"id\": 8,\n        \"name\": \"Delete Roles\",\n        \"code\": \"role.delete\"\n      },\n      {\n        \"id\": 15,\n        \"name\": \"Manage Role Permissions\",\n        \"code\": \"role.permission.manage\"\n      },\n      {\n        \"id\": 5,\n        \"name\": \"Read Roles\",\n        \"code\": \"role.read\"\n      },\n      {\n        \"id\": 7,\n        \"name\": \"Update Roles\",\n        \"code\": \"role.update\"\n      },\n      {\n        \"id\": 4,\n        \"name\": \"Delete Users\",\n        \"code\": \"user.delete\"\n      },\n      {\n        \"id\": 16,\n        \"name\": \"Manage User Permission Override\",\n        \"code\": \"user.permission.manage\"\n      },\n      {\n        \"id\": 1,\n        \"name\": \"Read Users\",\n        \"code\": \"user.read\"\n      },\n      {\n        \"id\": 3,\n        \"name\": \"Update Users\",\n        \"code\": \"user.update\"\n      }\n    ]\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "User Permission Override",
+      "item": [
+        {
+          "name": "Get Overrides",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/users/{{user_id}}/permission-overrides",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "users",
+                "{{user_id}}",
+                "permission-overrides"
+              ]
+            },
+            "description": "Requires user.read."
+          },
+          "response": []
+        },
+        {
+          "name": "Replace Overrides",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"permissions\": [\n    {\n      \"permission_id\": 1,\n      \"effect\": \"allow\"\n    },\n    {\n      \"permission_id\": 2,\n      \"effect\": \"deny\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/users/{{user_id}}/permission-overrides",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "users",
+                "{{user_id}}",
+                "permission-overrides"
+              ]
+            },
+            "description": "Requires user.permission.manage. Replaces all overrides; [] clears all."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Override",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/users/{{user_id}}/permission-overrides/{{permission_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "users",
+                "{{user_id}}",
+                "permission-overrides",
+                "{{permission_id}}"
+              ]
+            },
+            "description": "Requires user.permission.manage."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Role",
+      "item": [
+        {
+          "name": "Create Role",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Administrator\",\n  \"code\": \"administrator\",\n  \"description\": \"Administrator role\",\n  \"is_system\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/roles",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "roles"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get All Roles",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/roles",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "roles"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Role By ID",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/roles/{{role_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "roles",
+                "{{role_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Role",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Administrator Updated\",\n  \"description\": \"Updated role description\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/roles/{{role_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "roles",
+                "{{role_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Role",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/roles/{{role_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "roles",
+                "{{role_id}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Permission",
+      "item": [
+        {
+          "name": "Create Permission",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Create User\",\n  \"code\": \"user.create\",\n  \"description\": \"Create user permission\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}//permissions",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "",
+                "permissions"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get All Permissions",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/permissions",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "permissions"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Permission By ID",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/permissions/{{permission_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "permissions",
+                "{{permission_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Permission",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Create User\",\n  \"description\": \"Updated permission description\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/permissions/{{permission_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "permissions",
+                "{{permission_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Permission",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/permissions/{{permission_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "permissions",
+                "{{permission_id}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Role permission",
+      "item": [
+        {
+          "name": "Assign Permission",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/roles/{{role_id}}/permissions/{{permission_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "roles",
+                "{{role_id}}",
+                "permissions",
+                "{{permission_id}}"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Successful",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/roles/{{role_id}}/permissions/{{permission_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "roles",
+                    "{{role_id}}",
+                    "permissions",
+                    "{{permission_id}}"
+                  ]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "Referrer-Policy",
+                  "value": "strict-origin-when-cross-origin"
+                },
+                {
+                  "key": "X-Content-Type-Options",
+                  "value": "nosniff"
+                },
+                {
+                  "key": "X-Frame-Options",
+                  "value": "DENY"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "05577a91f896df1e902b1e06ace56c8f"
+                },
+                {
+                  "key": "X-Xss-Protection",
+                  "value": "0"
+                },
+                {
+                  "key": "Date",
+                  "value": "Thu, 10 Dec 2026 03:28:53 GMT"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "145"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Permission assigned successfully\",\n  \"data\": {\n    \"role_id\": 1,\n    \"permission_id\": 1,\n    \"message\": \"Permission assigned successfully\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Revoke Permission",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/roles/{{role_id}}/permissions/{{permission_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "roles",
+                "{{role_id}}",
+                "permissions",
+                "{{permission_id}}"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Successful",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/roles/{{role_id}}/permissions/{{permission_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "roles",
+                    "{{role_id}}",
+                    "permissions",
+                    "{{permission_id}}"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "Referrer-Policy",
+                  "value": "strict-origin-when-cross-origin"
+                },
+                {
+                  "key": "X-Content-Type-Options",
+                  "value": "nosniff"
+                },
+                {
+                  "key": "X-Frame-Options",
+                  "value": "DENY"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "3fb0f12cc367eec61e619034f9a9af33"
+                },
+                {
+                  "key": "X-Xss-Protection",
+                  "value": "0"
+                },
+                {
+                  "key": "Date",
+                  "value": "Thu, 10 Dec 2026 03:28:48 GMT"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "143"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Permission revoked successfully\",\n  \"data\": {\n    \"role_id\": 1,\n    \"permission_id\": 1,\n    \"message\": \"Permission revoked successfully\"\n  }\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{access_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "user_id",
+      "value": "1"
+    },
+    {
+      "key": "access_token",
+      "secret": true
+    },
+    {
+      "key": "refresh_token",
+      "value": ""
+    },
+    {
+      "key": "role_id",
+      "value": ""
+    },
+    {
+      "key": "permission_id",
+      "value": ""
+    }
+  ]
+}

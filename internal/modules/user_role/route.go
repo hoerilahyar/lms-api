@@ -8,13 +8,10 @@ import (
 )
 
 func RegisterRoutes(router *gin.RouterGroup, db *gorm.DB, cfg *config.Config) {
-	h := NewHandler(NewService(NewRepository(db)))
+	handler := NewHandler(NewService(NewRepository(db)))
 
-	router.Use(middleware.AuthMiddleware([]byte(cfg.JWT.Secret)))
-
-	routes := router.Group("/users/:id/roles")
-
-	routes.GET("", middleware.RequirePermission(db, "user.read"), h.Get)
-	routes.PUT("", middleware.RequirePermission(db, "user.role.manage"), h.Replace)
-	routes.DELETE("/:role_id", middleware.RequirePermission(db, "user.role.manage"), h.Remove)
+	routes := router.Group("/users/:id/roles", middleware.Authenticate(db, []byte(cfg.JWT.Secret)))
+	routes.GET("", middleware.RequirePermission(db, "user.read"), handler.List)
+	routes.PUT("", middleware.RequirePermission(db, "user.role.manage"), handler.Replace)
+	routes.DELETE("/:role_id", middleware.RequirePermission(db, "user.role.manage"), handler.Remove)
 }

@@ -29,6 +29,10 @@ func RequestLogger() gin.HandlerFunc {
 			fields = append(fields, "query", query)
 		}
 
+		if len(c.Errors) > 0 {
+			fields = append(fields, "error", c.Errors.String())
+		}
+
 		switch {
 		case c.Writer.Status() >= 500:
 			logger.Log.Error("HTTP request completed", fields...)

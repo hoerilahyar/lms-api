@@ -5,12 +5,12 @@ import "time"
 type CreatePermissionRequest struct {
 	Name        string `json:"name" binding:"required,min=3,max=100"`
 	Code        string `json:"code" binding:"required,min=3,max=100"`
-	Description string `json:"description"`
+	Description string `json:"description" binding:"max=255"`
 }
 
 type UpdatePermissionRequest struct {
 	Name        string `json:"name" binding:"required,min=3,max=100"`
-	Description string `json:"description"`
+	Description string `json:"description" binding:"max=255"`
 }
 
 type PermissionResponse struct {

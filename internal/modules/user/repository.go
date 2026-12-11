@@ -58,19 +58,9 @@ func (r *Repository) ExistsEmail(
 	return count > 0, err
 }
 
+// Use `SELECT` during the update so that the `false` value for `is_active` is also saved..
 func (r *Repository) Update(u *User) error {
-	updates := map[string]interface{}{
-		"name":  u.Name,
-		"email": u.Email,
-	}
-
-	if u.IsActive {
-		updates["is_active"] = true
-	} else {
-		updates["is_active"] = false
-	}
-
-	return r.db.Model(u).Updates(updates).Error
+	return r.db.Model(u).Select("name", "email", "is_active").Updates(u).Error
 }
 
 func (r *Repository) Delete(u *User) error {

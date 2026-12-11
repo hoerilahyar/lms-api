@@ -2,16 +2,20 @@ package role
 
 import (
 	"errors"
+	"slices"
 	"strings"
 
 	"gorm.io/gorm"
+
+	"github.com/hoerilahyar/lms-api/internal/modules/permission"
+	"github.com/hoerilahyar/lms-api/pkg/apperror"
 )
 
 var (
-	ErrRoleNotFound       = errors.New("role not found")
-	ErrRoleCodeExists     = errors.New("role code already registered")
-	ErrPermissionNotFound = errors.New("one or more permissions not found")
-	ErrSystemRole         = errors.New("system role cannot be deleted")
+	ErrRoleNotFound       = apperror.ErrRoleNotFound
+	ErrRoleCodeExists     = apperror.ErrDuplicate.WithMessage("Role code already exists")
+	ErrPermissionNotFound = apperror.ErrBadRequest.WithMessage("One or more permissions not found")
+	ErrSystemRole         = apperror.ErrForbidden.WithMessage("System role cannot be deleted")
 )
 
 type Service struct {
@@ -33,13 +37,9 @@ func (s *Service) Create(req CreateRoleRequest) (*RoleResponse, error) {
 		return nil, ErrRoleCodeExists
 	}
 
-	permissions, err := s.repo.FindPermissionsByIDs(req.PermissionIDs)
+	permissions, err := s.findPermissions(req.PermissionIDs)
 	if err != nil {
 		return nil, err
-	}
-
-	if len(permissions) != len(uniqueIDs(req.PermissionIDs)) {
-		return nil, ErrPermissionNotFound
 	}
 
 	item := Role{
@@ -98,29 +98,18 @@ func (s *Service) Update(
 		return nil, err
 	}
 
-	permissions, err := s.repo.FindPermissionsByIDs(req.PermissionIDs)
-	if err != nil {
-		return nil, err
-	}
-
-	if len(permissions) != len(uniqueIDs(req.PermissionIDs)) {
-		return nil, ErrPermissionNotFound
+	// Any permission_ids not included in the request mean those permissions remain unchanged.
+	var permissions []permission.Permission
+	if req.PermissionIDs != nil {
+		if permissions, err = s.findPermissions(*req.PermissionIDs); err != nil {
+			return nil, err
+		}
 	}
 
 	item.Name = strings.TrimSpace(req.Name)
 	item.Description = strings.TrimSpace(req.Description)
 
-	err = s.repo.db.Transaction(func(tx *gorm.DB) error {
-		if err := tx.Save(item).Error; err != nil {
-			return err
-		}
-
-		return tx.Model(item).
-			Association("Permissions").
-			Replace(permissions)
-	})
-
-	if err != nil {
+	if err := s.repo.Update(item, req.PermissionIDs != nil, permissions); err != nil {
 		return nil, err
 	}
 
@@ -149,18 +138,17 @@ func (s *Service) Delete(id uint64) error {
 	return s.repo.Delete(id)
 }
 
-func uniqueIDs(ids []uint64) []uint64 {
-	seen := make(map[uint64]struct{}, len(ids))
-	result := make([]uint64, 0, len(ids))
+// findPermissions ensuring that all IDs actually exist.
+func (s *Service) findPermissions(ids []uint64) ([]permission.Permission, error) {
+	unique := slices.Compact(slices.Sorted(slices.Values(ids)))
 
-	for _, id := range ids {
-		if _, exists := seen[id]; exists {
-			continue
-		}
-
-		seen[id] = struct{}{}
-		result = append(result, id)
+	permissions, err := s.repo.FindPermissionsByIDs(unique)
+	if err != nil {
+		return nil, err
+	}
+	if len(permissions) != len(unique) {
+		return nil, ErrPermissionNotFound
 	}
 
-	return result
+	return permissions, nil
 }

@@ -8,9 +8,7 @@ import (
 )
 
 func RegisterRoutes(router *gin.RouterGroup, db *gorm.DB, cfg *config.Config) {
-	h := NewHandler(NewService(NewRepository(db)))
+	handler := NewHandler(NewService(NewRepository(db)))
 
-	router.Use(middleware.AuthMiddleware([]byte(cfg.JWT.Secret)))
-
-	router.GET("/users/:id/permissions", middleware.RequirePermission(db, "user.read"), h.Get)
+	router.GET("/users/:id/permissions", middleware.Authenticate(db, []byte(cfg.JWT.Secret)), middleware.RequirePermission(db, "user.read"), handler.List)
 }

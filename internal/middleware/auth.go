@@ -1,11 +1,13 @@
 package middleware
 
 import (
-	"net/http"
+	"strings"
 
 	"github.com/gin-gonic/gin"
 	"github.com/golang-jwt/jwt/v5"
+	"gorm.io/gorm"
 
+	"github.com/hoerilahyar/lms-api/pkg/apperror"
 	"github.com/hoerilahyar/lms-api/pkg/response"
 )
 
@@ -23,70 +25,34 @@ type AccessClaims struct {
 	jwt.RegisteredClaims
 }
 
-func AuthMiddleware(secret []byte) gin.HandlerFunc {
+// Authenticate validates the access token and ensures the user is still active,
+// so that users who have been disabled or deleted immediately lose access.
+func Authenticate(db *gorm.DB, secret []byte) gin.HandlerFunc {
 	return func(c *gin.Context) {
-		tokenString := c.GetHeader("Authorization")
-
-		if tokenString == "" {
-			response.Error(
-				c,
-				http.StatusUnauthorized,
-				"Authorization token is required",
-			)
-			c.Abort()
+		raw, found := strings.CutPrefix(c.GetHeader("Authorization"), "Bearer ")
+		if !found || raw == "" {
+			response.Error(c, apperror.ErrUnauthorized)
 			return
 		}
 
-		const prefix = "Bearer "
-
-		if len(tokenString) <= len(prefix) ||
-			tokenString[:len(prefix)] != prefix {
-			response.Error(
-				c,
-				http.StatusUnauthorized,
-				"Invalid authorization format",
-			)
-			c.Abort()
+		claims, err := parseAccessToken(raw, secret)
+		if err != nil {
+			response.Error(c, apperror.ErrInvalidToken)
 			return
 		}
 
-		tokenString = tokenString[len(prefix):]
-
-		claims := &AccessClaims{}
-
-		token, err := jwt.ParseWithClaims(
-			tokenString,
-			claims,
-			func(token *jwt.Token) (interface{}, error) {
-				if token.Method != jwt.SigningMethodHS256 {
-					return nil, jwt.ErrSignatureInvalid
-				}
-
-				return secret, nil
-			},
-		)
-
-		if err != nil || !token.Valid {
-			response.Error(
-				c,
-				http.StatusUnauthorized,
-				"Invalid or expired token",
-			)
-			c.Abort()
+		var count int64
+		if err := db.Table("users").
+			Where("id = ? AND is_active AND deleted_at IS NULL", claims.UserID).
+			Count(&count).Error; err != nil {
+			response.Error(c, err)
+			return
+		}
+		if count == 0 {
+			response.Error(c, apperror.ErrUnauthorized.WithMessage("User account is not active"))
 			return
 		}
 
-		if claims.UserID == 0 {
-			response.Error(
-				c,
-				http.StatusUnauthorized,
-				"Invalid user identity",
-			)
-			c.Abort()
-			return
-		}
-
-		// Store authenticated identity in Gin context.
 		c.Set(UserIDKey, claims.UserID)
 		c.Set(UserEmailKey, claims.Subject)
 		c.Set(UserRolesKey, claims.Roles)
@@ -94,4 +60,24 @@ func AuthMiddleware(secret []byte) gin.HandlerFunc {
 
 		c.Next()
 	}
+}
+
+func parseAccessToken(raw string, secret []byte) (*AccessClaims, error) {
+	claims := &AccessClaims{}
+
+	_, err := jwt.ParseWithClaims(
+		raw,
+		claims,
+		func(*jwt.Token) (any, error) { return secret, nil },
+		jwt.WithValidMethods([]string{jwt.SigningMethodHS256.Alg()}),
+		jwt.WithExpirationRequired(),
+	)
+	if err != nil {
+		return nil, err
+	}
+	if claims.UserID == 0 {
+		return nil, jwt.ErrTokenInvalidClaims
+	}
+
+	return claims, nil
 }

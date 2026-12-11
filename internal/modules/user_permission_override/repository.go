@@ -1,15 +1,11 @@
 package user_permission_override
 
 import (
-	"errors"
-
 	"github.com/hoerilahyar/lms-api/internal/modules/permission"
 	"github.com/hoerilahyar/lms-api/internal/modules/user"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 )
-
-var ErrPermissionNotFound = errors.New("one or more permissions not found")
 
 type Repository struct {
 	db *gorm.DB
@@ -19,117 +15,49 @@ func NewRepository(db *gorm.DB) *Repository {
 	return &Repository{db: db}
 }
 
-func (r *Repository) List(uid uint64) ([]UserPermissionOverride, error) {
-	var u user.User
+func (r *Repository) UserExists(userID uint64) (bool, error) {
+	var count int64
+	err := r.db.Model(&user.User{}).Where("id = ?", userID).Count(&count).Error
+	return count > 0, err
+}
 
-	if err := r.db.Select("id").First(&u, uid).Error; err != nil {
-		return nil, err
-	}
+func (r *Repository) CountPermissions(ids []uint64) (int64, error) {
+	var count int64
+	err := r.db.Model(&permission.Permission{}).Where("id IN ?", ids).Count(&count).Error
+	return count, err
+}
 
+func (r *Repository) List(userID uint64) ([]UserPermissionOverride, error) {
 	var rows []UserPermissionOverride
-
-	err := r.db.
-		Preload("Permission").
-		Where("user_id = ?", uid).
-		Order("id").
-		Find(&rows).Error
-
+	err := r.db.Preload("Permission").Where("user_id = ?", userID).Order("id").Find(&rows).Error
 	return rows, err
 }
 
-func (r *Repository) Replace(uid uint64, inputs []Input) error {
+// Replace removes overrides that are not sent, then upserts the rest.
+func (r *Repository) Replace(userID uint64, ids []uint64, rows []UserPermissionOverride) error {
 	return r.db.Transaction(func(tx *gorm.DB) error {
-		// 1. Validate user.
-		var u user.User
-
-		if err := tx.Select("id").First(&u, uid).Error; err != nil {
-			return err
-		}
-
-		// 2. Validate input.
-		seen := make(map[uint64]bool)
-		ids := make([]uint64, 0, len(inputs))
-
-		for _, v := range inputs {
-			if v.PermissionID == 0 || seen[v.PermissionID] {
-				return errors.New("invalid or duplicate permission ID")
-			}
-
-			if v.Effect != "allow" && v.Effect != "deny" {
-				return errors.New("effect must be allow or deny")
-			}
-
-			seen[v.PermissionID] = true
-			ids = append(ids, v.PermissionID)
-		}
-
-		// 3. Validate permission IDs.
-		if len(ids) > 0 {
-			var count int64
-
-			if err := tx.
-				Model(&permission.Permission{}).
-				Where("id IN ?", ids).
-				Count(&count).Error; err != nil {
-				return err
-			}
-
-			if count != int64(len(ids)) {
-				return ErrPermissionNotFound
-			}
-		}
-
-		// 4. Delete overrides not included in the new request.
-		query := tx.Where("user_id = ?", uid)
-
+		query := tx.Where("user_id = ?", userID)
 		if len(ids) > 0 {
 			query = query.Where("permission_id NOT IN ?", ids)
 		}
-
 		if err := query.Delete(&UserPermissionOverride{}).Error; err != nil {
 			return err
 		}
-
-		// 5. Upsert existing overrides or insert new ones.
-		if len(inputs) == 0 {
+		if len(rows) == 0 {
 			return nil
 		}
 
-		rows := make([]UserPermissionOverride, 0, len(inputs))
-
-		for _, v := range inputs {
-			rows = append(rows, UserPermissionOverride{
-				UserID:       uid,
-				PermissionID: v.PermissionID,
-				Effect:       v.Effect,
-			})
-		}
-
-		return tx.Clauses(clause.OnConflict{
-			Columns: []clause.Column{
-				{Name: "user_id"},
-				{Name: "permission_id"},
-			},
-			DoUpdates: clause.AssignmentColumns([]string{
-				"effect",
-				"updated_at",
-			}),
+		return tx.Omit("Permission").Clauses(clause.OnConflict{
+			Columns:   []clause.Column{{Name: "user_id"}, {Name: "permission_id"}},
+			DoUpdates: clause.AssignmentColumns([]string{"effect", "updated_at"}),
 		}).Create(&rows).Error
 	})
 }
 
-func (r *Repository) Delete(uid, pid uint64) error {
-	res := r.db.
-		Where("user_id = ? AND permission_id = ?", uid, pid).
+// Remove returns false if the override is not found.
+func (r *Repository) Remove(userID, permissionID uint64) (bool, error) {
+	result := r.db.
+		Where("user_id = ? AND permission_id = ?", userID, permissionID).
 		Delete(&UserPermissionOverride{})
-
-	if res.Error != nil {
-		return res.Error
-	}
-
-	if res.RowsAffected == 0 {
-		return gorm.ErrRecordNotFound
-	}
-
-	return nil
+	return result.RowsAffected > 0, result.Error
 }

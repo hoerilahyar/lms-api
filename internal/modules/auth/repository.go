@@ -4,6 +4,7 @@ import (
 	"time"
 
 	"github.com/hoerilahyar/lms-api/internal/modules/user"
+	"github.com/hoerilahyar/lms-api/internal/rbac"
 	"gorm.io/gorm"
 )
 
@@ -53,17 +54,23 @@ func (r *Repository) GetRoles(userID uint64) ([]string, error) {
 }
 
 func (r *Repository) GetPermissions(userID uint64) ([]string, error) {
-	var permissions []string
+	rows, err := rbac.List(r.db, userID)
+	if err != nil {
+		return nil, err
+	}
 
-	err := r.db.Table("permissions").
-		Select("DISTINCT permissions.code").
-		Joins("JOIN role_permissions ON role_permissions.permission_id = permissions.id").
-		Joins("JOIN user_roles ON user_roles.role_id = role_permissions.role_id").
-		Where("user_roles.user_id = ?", userID).
-		Order("permissions.code").
-		Pluck("permissions.code", &permissions).Error
+	codes := make([]string, 0, len(rows))
+	for _, row := range rows {
+		codes = append(codes, row.Code)
+	}
 
-	return permissions, err
+	return codes, nil
+}
+
+func (r *Repository) UpdateLastLogin(userID uint64) error {
+	return r.db.Model(&user.User{}).
+		Where("id = ?", userID).
+		UpdateColumn("last_login_at", time.Now()).Error
 }
 
 func (r *Repository) CreateRefreshToken(token *RefreshToken) error {
@@ -83,10 +90,11 @@ func (r *Repository) FindRefreshToken(hash string) (*RefreshToken, error) {
 	return &token, nil
 }
 
-func (r *Repository) RevokeRefreshToken(hash string) error {
-	now := time.Now()
-
-	return r.db.Model(&RefreshToken{}).
+// RevokeRefreshToken returns false if the token has already been revoked,
+// ensuring that two simultaneous refresh requests cannot use the same token.
+func (r *Repository) RevokeRefreshToken(hash string) (bool, error) {
+	result := r.db.Model(&RefreshToken{}).
 		Where("token_hash = ? AND revoked_at IS NULL", hash).
-		Update("revoked_at", now).Error
+		Update("revoked_at", time.Now())
+	return result.RowsAffected > 0, result.Error
 }

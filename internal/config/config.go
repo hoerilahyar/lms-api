@@ -61,6 +61,10 @@ func (c *Config) Validate() error {
 		return fmt.Errorf("JWT_SECRET is required")
 	}
 
+	if c.App.Env == "production" && len(c.JWT.Secret) < 32 {
+		return fmt.Errorf("JWT_SECRET must be at least 32 characters in production")
+	}
+
 	if c.JWT.AccessTokenExpire <= 0 {
 		return fmt.Errorf("JWT access token expiration must be positive")
 	}

@@ -10,15 +10,17 @@ import (
 	"time"
 
 	"github.com/golang-jwt/jwt/v5"
+	"github.com/hoerilahyar/lms-api/internal/middleware"
 	"github.com/hoerilahyar/lms-api/internal/modules/user"
+	"github.com/hoerilahyar/lms-api/pkg/apperror"
 	"golang.org/x/crypto/bcrypt"
 	"gorm.io/gorm"
 )
 
 var (
-	ErrInvalidCredentials = errors.New("invalid email or password")
-	ErrInactiveUser       = errors.New("user account is inactive")
-	ErrInvalidToken       = errors.New("invalid or expired refresh token")
+	ErrInvalidCredentials = apperror.ErrUnauthorized.WithMessage("Invalid email or password")
+	ErrInactiveUser       = apperror.ErrForbidden.WithMessage("User account is inactive")
+	ErrInvalidToken       = apperror.ErrInvalidToken.WithMessage("Invalid or expired refresh token")
 )
 
 type Service struct {
@@ -26,13 +28,6 @@ type Service struct {
 	jwtSecret  []byte
 	accessTTL  time.Duration
 	refreshTTL time.Duration
-}
-
-type Claims struct {
-	UserID      uint64   `json:"user_id"`
-	Roles       []string `json:"roles"`
-	Permissions []string `json:"permissions"`
-	jwt.RegisteredClaims
 }
 
 func NewService(
@@ -60,15 +55,19 @@ func (s *Service) Login(req LoginRequest) (*AuthResponse, error) {
 		return nil, err
 	}
 
-	if !u.IsActive {
-		return nil, ErrInactiveUser
-	}
-
 	if err := bcrypt.CompareHashAndPassword(
 		[]byte(u.Password),
 		[]byte(req.Password),
 	); err != nil {
 		return nil, ErrInvalidCredentials
+	}
+
+	if !u.IsActive {
+		return nil, ErrInactiveUser
+	}
+
+	if err := s.repo.UpdateLastLogin(u.ID); err != nil {
+		return nil, err
 	}
 
 	return s.generateTokens(u)
@@ -101,15 +100,20 @@ func (s *Service) Refresh(rawToken string) (*AuthResponse, error) {
 		return nil, ErrInactiveUser
 	}
 
-	// Revoke the old refresh token before issuing a new one.
-	if err := s.repo.RevokeRefreshToken(hash); err != nil {
+	// Revoke the old token before issuing a new one.
+	revoked, err := s.repo.RevokeRefreshToken(hash)
+	if err != nil {
 		return nil, err
+	}
+	if !revoked {
+		return nil, ErrInvalidToken
 	}
 
 	return s.generateTokens(u)
 }
 
-func (s *Service) Logout(rawToken string) error {
+// Logout should only revoke the refresh token belonging to the currently logged-in user.
+func (s *Service) Logout(userID uint64, rawToken string) error {
 	hash := hashToken(rawToken)
 
 	token, err := s.repo.FindRefreshToken(hash)
@@ -119,12 +123,19 @@ func (s *Service) Logout(rawToken string) error {
 	if err != nil {
 		return err
 	}
-
-	if token.RevokedAt != nil {
+	if token.UserID != userID {
 		return ErrInvalidToken
 	}
 
-	return s.repo.RevokeRefreshToken(hash)
+	revoked, err := s.repo.RevokeRefreshToken(hash)
+	if err != nil {
+		return err
+	}
+	if !revoked {
+		return ErrInvalidToken
+	}
+
+	return nil
 }
 
 func (s *Service) generateTokens(u *user.User) (*AuthResponse, error) {
@@ -141,7 +152,7 @@ func (s *Service) generateTokens(u *user.User) (*AuthResponse, error) {
 	now := time.Now()
 	accessExpiry := now.Add(s.accessTTL)
 
-	claims := Claims{
+	claims := middleware.AccessClaims{
 		UserID:      u.ID,
 		Roles:       roles,
 		Permissions: permissions,

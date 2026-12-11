@@ -1,18 +1,10 @@
 package role_permission
 
 import (
-	"errors"
-
 	"github.com/hoerilahyar/lms-api/internal/modules/permission"
 	"github.com/hoerilahyar/lms-api/internal/modules/role"
 	"gorm.io/gorm"
-)
-
-var (
-	ErrRoleNotFound       = errors.New("role not found")
-	ErrPermissionNotFound = errors.New("permission not found")
-	ErrAlreadyAssigned    = errors.New("permission already assigned to role")
-	ErrAssignmentNotFound = errors.New("role permission assignment not found")
+	"gorm.io/gorm/clause"
 )
 
 type Repository struct {
@@ -23,68 +15,29 @@ func NewRepository(db *gorm.DB) *Repository {
 	return &Repository{db: db}
 }
 
-// Assign permission to role.
-func (r *Repository) AssignPermission(roleID uint64, permissionID uint64) error {
-	return r.db.Transaction(func(tx *gorm.DB) error {
-		var roleItem role.Role
-
-		if err := tx.Select("id").
-			First(&roleItem, roleID).Error; err != nil {
-
-			if errors.Is(err, gorm.ErrRecordNotFound) {
-				return ErrRoleNotFound
-			}
-
-			return err
-		}
-
-		var permissionItem permission.Permission
-
-		if err := tx.Select("id").
-			First(&permissionItem, permissionID).Error; err != nil {
-
-			if errors.Is(err, gorm.ErrRecordNotFound) {
-				return ErrPermissionNotFound
-			}
-
-			return err
-		}
-
-		var count int64
-
-		if err := tx.Table("role_permissions").
-			Where("role_id = ? AND permission_id = ?", roleID, permissionID).
-			Count(&count).Error; err != nil {
-			return err
-		}
-
-		if count > 0 {
-			return ErrAlreadyAssigned
-		}
-
-		return tx.Exec(`
-			INSERT INTO role_permissions (role_id, permission_id)
-			VALUES (?, ?)
-		`, roleID, permissionID).Error
-	})
+func (r *Repository) RoleExists(id uint64) (bool, error) {
+	var count int64
+	err := r.db.Model(&role.Role{}).Where("id = ?", id).Count(&count).Error
+	return count > 0, err
 }
 
-// Revoke permission from role.
-func (r *Repository) RevokePermission(roleID uint64, permissionID uint64) error {
-	return r.db.Transaction(func(tx *gorm.DB) error {
-		result := tx.Exec(`
-			DELETE FROM role_permissions
-			WHERE role_id = ? AND permission_id = ?
-		`, roleID, permissionID)
+func (r *Repository) PermissionExists(id uint64) (bool, error) {
+	var count int64
+	err := r.db.Model(&permission.Permission{}).Where("id = ?", id).Count(&count).Error
+	return count > 0, err
+}
 
-		if result.Error != nil {
-			return result.Error
-		}
+// Assign returns false if the pair already exists.
+func (r *Repository) Assign(roleID, permissionID uint64) (bool, error) {
+	result := r.db.Clauses(clause.OnConflict{DoNothing: true}).
+		Create(&RolePermission{RoleID: roleID, PermissionID: permissionID})
+	return result.RowsAffected > 0, result.Error
+}
 
-		if result.RowsAffected == 0 {
-			return ErrAssignmentNotFound
-		}
-
-		return nil
-	})
+// Revoke returns false if the pair is not found.
+func (r *Repository) Revoke(roleID, permissionID uint64) (bool, error) {
+	result := r.db.
+		Where("role_id = ? AND permission_id = ?", roleID, permissionID).
+		Delete(&RolePermission{})
+	return result.RowsAffected > 0, result.Error
 }

@@ -6,11 +6,13 @@ import (
 
 	"golang.org/x/crypto/bcrypt"
 	"gorm.io/gorm"
+
+	"github.com/hoerilahyar/lms-api/pkg/apperror"
 )
 
 var (
-	ErrNotFound    = errors.New("user not found")
-	ErrEmailExists = errors.New("email already exists")
+	ErrNotFound    = apperror.ErrUserNotFound
+	ErrEmailExists = apperror.ErrDuplicate.WithMessage("Email already exists")
 )
 
 type Service struct {
@@ -77,7 +79,7 @@ func (s *Service) GetAll() ([]Response, error) {
 	return result, nil
 }
 
-func (s *Service) Get(id uint64) (*Response, error) {
+func (s *Service) GetByID(id uint64) (*Response, error) {
 	u, err := s.repo.FindByID(id)
 
 	if errors.Is(err, gorm.ErrRecordNotFound) {

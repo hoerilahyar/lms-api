@@ -1,11 +1,12 @@
 package middleware
 
 import (
-	"net/http"
 	"runtime/debug"
 
 	"github.com/gin-gonic/gin"
+	"github.com/hoerilahyar/lms-api/pkg/apperror"
 	"github.com/hoerilahyar/lms-api/pkg/logger"
+	"github.com/hoerilahyar/lms-api/pkg/response"
 )
 
 func Recovery() gin.HandlerFunc {
@@ -15,10 +16,6 @@ func Recovery() gin.HandlerFunc {
 			"request_id", c.GetString(RequestIDKey),
 			"stack", string(debug.Stack()),
 		)
-		c.AbortWithStatusJSON(http.StatusInternalServerError, gin.H{
-			"error":      "internal_server_error",
-			"message":    "An unexpected error occurred",
-			"request_id": c.GetString(RequestIDKey),
-		})
+		response.Error(c, apperror.ErrInternal)
 	})
 }

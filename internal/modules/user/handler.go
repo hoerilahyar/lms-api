@@ -1,232 +1,106 @@
 package user
 
 import (
-	"errors"
-	"net/http"
-	"strconv"
-
 	"github.com/gin-gonic/gin"
 	"github.com/hoerilahyar/lms-api/internal/middleware"
+	"github.com/hoerilahyar/lms-api/pkg/httpx"
 	"github.com/hoerilahyar/lms-api/pkg/response"
-	"gorm.io/gorm"
 )
 
 type Handler struct {
-	s *Service
+	service *Service
 }
 
-func NewHandler(s *Service) *Handler {
-	return &Handler{s: s}
+func NewHandler(service *Service) *Handler {
+	return &Handler{service: service}
 }
 
 // POST /users
 func (h *Handler) Create(c *gin.Context) {
 	var req CreateRequest
-
-	if err := c.ShouldBindJSON(&req); err != nil {
-		response.ValidationError(
-			c,
-			http.StatusBadRequest,
-			"Invalid request",
-			err.Error(),
-		)
+	if !httpx.BindJSON(c, &req) {
 		return
 	}
 
-	result, err := h.s.Create(req)
+	result, err := h.service.Create(req)
 	if err != nil {
-		h.fail(c, err)
+		response.Error(c, err)
 		return
 	}
 
-	response.Success(
-		c,
-		http.StatusCreated,
-		"User created successfully",
-		result,
-	)
+	response.Created(c, "User created successfully", result)
 }
 
 // GET /users
 func (h *Handler) GetAll(c *gin.Context) {
-	result, err := h.s.GetAll()
+	result, err := h.service.GetAll()
 	if err != nil {
-		h.fail(c, err)
+		response.Error(c, err)
 		return
 	}
 
-	response.Success(
-		c,
-		http.StatusOK,
-		"Users retrieved successfully",
-		result,
-	)
-}
-
-// GET /users/me
-func (h *Handler) GetProfile(c *gin.Context) {
-	userID, ok := uid(c)
-	if !ok {
-		return
-	}
-
-	result, err := h.s.Get(userID)
-	if err != nil {
-		h.fail(c, err)
-		return
-	}
-
-	response.Success(
-		c,
-		http.StatusOK,
-		"Profile retrieved successfully",
-		result,
-	)
+	response.OK(c, "Users retrieved successfully", result)
 }
 
 // GET /users/:id
-func (h *Handler) Get(c *gin.Context) {
-	id, ok := paramID(c)
+func (h *Handler) GetByID(c *gin.Context) {
+	id, ok := httpx.ParamID(c, "id")
 	if !ok {
 		return
 	}
 
-	result, err := h.s.Get(id)
+	result, err := h.service.GetByID(id)
 	if err != nil {
-		h.fail(c, err)
+		response.Error(c, err)
 		return
 	}
 
-	response.Success(
-		c,
-		http.StatusOK,
-		"User retrieved successfully",
-		result,
-	)
+	response.OK(c, "User retrieved successfully", result)
 }
 
 // PUT /users/:id
 func (h *Handler) Update(c *gin.Context) {
-	id, ok := paramID(c)
+	id, ok := httpx.ParamID(c, "id")
 	if !ok {
 		return
 	}
 
 	var req UpdateRequest
-
-	if err := c.ShouldBindJSON(&req); err != nil {
-		response.ValidationError(
-			c,
-			http.StatusBadRequest,
-			"Invalid request",
-			err.Error(),
-		)
+	if !httpx.BindJSON(c, &req) {
 		return
 	}
 
-	result, err := h.s.Update(id, req)
+	result, err := h.service.Update(id, req)
 	if err != nil {
-		h.fail(c, err)
+		response.Error(c, err)
 		return
 	}
 
-	response.Success(
-		c,
-		http.StatusOK,
-		"User updated successfully",
-		result,
-	)
+	response.OK(c, "User updated successfully", result)
 }
 
 // DELETE /users/:id
 func (h *Handler) Delete(c *gin.Context) {
-	id, ok := paramID(c)
+	id, ok := httpx.ParamID(c, "id")
 	if !ok {
 		return
 	}
 
-	if err := h.s.Delete(id); err != nil {
-		h.fail(c, err)
+	if err := h.service.Delete(id); err != nil {
+		response.Error(c, err)
 		return
 	}
 
-	response.Success(
-		c,
-		http.StatusOK,
-		"User deleted successfully",
-		nil,
-	)
+	response.OK(c, "User deleted successfully", nil)
 }
 
-// Get User ID from JWT context.
-func uid(c *gin.Context) (uint64, bool) {
-	value, exists := c.Get(middleware.UserIDKey)
-
-	if !exists || value == nil {
-		response.Error(
-			c,
-			http.StatusUnauthorized,
-			"User identity not found",
-		)
-		c.Abort()
-		return 0, false
+// GET /users/profile
+func (h *Handler) GetProfile(c *gin.Context) {
+	result, err := h.service.GetByID(c.GetUint64(middleware.UserIDKey))
+	if err != nil {
+		response.Error(c, err)
+		return
 	}
 
-	userID, ok := value.(uint64)
-	if !ok || userID == 0 {
-		response.Error(
-			c,
-			http.StatusUnauthorized,
-			"Invalid user identity",
-		)
-		c.Abort()
-		return 0, false
-	}
-
-	return userID, true
-}
-
-// Get User ID from URL parameter.
-func paramID(c *gin.Context) (uint64, bool) {
-	id, err := strconv.ParseUint(c.Param("id"), 10, 64)
-
-	if err != nil || id == 0 {
-		response.Error(
-			c,
-			http.StatusBadRequest,
-			"Invalid user ID",
-		)
-		return 0, false
-	}
-
-	return id, true
-}
-
-func (h *Handler) fail(c *gin.Context, err error) {
-	switch {
-	case errors.Is(err, ErrNotFound),
-		errors.Is(err, gorm.ErrRecordNotFound):
-
-		response.Error(
-			c,
-			http.StatusNotFound,
-			"User not found",
-		)
-
-	case errors.Is(err, ErrEmailExists):
-
-		response.Error(
-			c,
-			http.StatusConflict,
-			err.Error(),
-		)
-
-	default:
-
-		response.Error(
-			c,
-			http.StatusInternalServerError,
-			"Internal server error",
-		)
-	}
+	response.OK(c, "Profile retrieved successfully", result)
 }

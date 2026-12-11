@@ -1,8 +1,6 @@
 package user_permission
 
-// EffectivePermission is a query projection, not a persisted table.
-type EffectivePermission struct {
-	ID   uint64 `gorm:"column:id" json:"id"`
-	Name string `gorm:"column:name" json:"name"`
-	Code string `gorm:"column:code" json:"code"`
-}
+import "github.com/hoerilahyar/lms-api/internal/rbac"
+
+// EffectivePermission is the result of a query, not a table.
+type EffectivePermission = rbac.Permission

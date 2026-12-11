@@ -1,13 +1,28 @@
+// Package response menyeragamkan bentuk JSON seluruh endpoint.
 package response
 
-import "github.com/gin-gonic/gin"
+import (
+	"net/http"
+
+	"github.com/gin-gonic/gin"
+
+	"github.com/hoerilahyar/lms-api/pkg/apperror"
+)
 
 type Response struct {
-	Success bool        `json:"success"`
-	Message string      `json:"message"`
-	Data    interface{} `json:"data,omitempty"`
-	Errors  interface{} `json:"errors,omitempty"`
-	Meta    *Meta       `json:"meta,omitempty"`
+	Success bool   `json:"success"`
+	Message string `json:"message"`
+	Data    any    `json:"data,omitempty"`
+	Meta    *Meta  `json:"meta,omitempty"`
+}
+
+type ErrorResponse struct {
+	Success bool   `json:"success"`
+	Code    string `json:"code"`
+	Error   string `json:"error"`
+	Message string `json:"message"`
+	Errors  any    `json:"errors,omitempty"`
+	Data    any    `json:"data"`
 }
 
 type Meta struct {
@@ -17,34 +32,36 @@ type Meta struct {
 	TotalPages int   `json:"total_pages"`
 }
 
-func Success(c *gin.Context, statusCode int, message string, data interface{}) {
-	c.JSON(statusCode, Response{
-		Success: true,
-		Message: message,
-		Data:    data,
-	})
+func OK(c *gin.Context, message string, data any) {
+	c.JSON(http.StatusOK, Response{Success: true, Message: message, Data: data})
 }
 
-func SuccessWithMeta(c *gin.Context, statusCode int, message string, data interface{}, meta *Meta) {
-	c.JSON(statusCode, Response{
-		Success: true,
-		Message: message,
-		Data:    data,
-		Meta:    meta,
-	})
+func Created(c *gin.Context, message string, data any) {
+	c.JSON(http.StatusCreated, Response{Success: true, Message: message, Data: data})
 }
 
-func Error(c *gin.Context, statusCode int, message string) {
-	c.JSON(statusCode, Response{
-		Success: false,
-		Message: message,
-	})
+// Error memetakan error apa pun ke AppError, lalu menghentikan request.
+func Error(c *gin.Context, err error) {
+	write(c, err, nil)
 }
 
-func ValidationError(c *gin.Context, statusCode int, message string, errors interface{}) {
-	c.JSON(statusCode, Response{
-		Success: false,
-		Message: message,
-		Errors:  errors,
+// ValidationError sama dengan Error, ditambah detail kesalahan input.
+func ValidationError(c *gin.Context, details any) {
+	write(c, apperror.ErrValidation, details)
+}
+
+func write(c *gin.Context, err error, details any) {
+	appErr := apperror.Map(err)
+
+	// Penyebab error 5xx dicatat oleh RequestLogger, tidak dikirim ke client.
+	if appErr.HTTPStatus >= http.StatusInternalServerError {
+		_ = c.Error(err)
+	}
+
+	c.AbortWithStatusJSON(appErr.HTTPStatus, ErrorResponse{
+		Code:    appErr.Code,
+		Error:   appErr.Name,
+		Message: appErr.Message,
+		Errors:  details,
 	})
 }

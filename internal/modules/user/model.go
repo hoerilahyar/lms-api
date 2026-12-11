@@ -11,7 +11,7 @@ type User struct {
 	Name            string         `gorm:"size:150;not null" json:"name"`
 	Email           string         `gorm:"size:150;not null;uniqueIndex" json:"email"`
 	Password        string         `gorm:"size:255;not null" json:"-"`
-	IsActive        bool           `gorm:"not null;default:true" json:"is_active"`
+	IsActive        bool           `gorm:"not null" json:"is_active"`
 	EmailVerifiedAt *time.Time     `json:"email_verified_at"`
 	LastLoginAt     *time.Time     `json:"last_login_at"`
 	CreatedAt       time.Time      `json:"created_at"`

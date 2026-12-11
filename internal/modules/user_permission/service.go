@@ -1,12 +1,30 @@
 package user_permission
 
-type Service struct{ repo *Repository }
+import (
+	"github.com/hoerilahyar/lms-api/pkg/apperror"
+)
 
-func NewService(r *Repository) *Service { return &Service{r} }
-func (s *Service) Get(uid uint64) (*Response, error) {
-	rows, e := s.repo.GetEffective(uid)
-	if e != nil {
-		return nil, e
+type Service struct {
+	repo *Repository
+}
+
+func NewService(repo *Repository) *Service {
+	return &Service{repo: repo}
+}
+
+func (s *Service) List(userID uint64) (*Response, error) {
+	exists, err := s.repo.UserExists(userID)
+	if err != nil {
+		return nil, err
 	}
-	return &Response{UserID: uid, Permissions: rows}, nil
+	if !exists {
+		return nil, apperror.ErrUserNotFound
+	}
+
+	permissions, err := s.repo.List(userID)
+	if err != nil {
+		return nil, err
+	}
+
+	return &Response{UserID: userID, Permissions: permissions}, nil
 }
