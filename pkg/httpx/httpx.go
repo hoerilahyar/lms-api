@@ -10,7 +10,7 @@ import (
 	"github.com/hoerilahyar/lms-api/pkg/response"
 )
 
-// BindJSON reads and validates the body. If false, the response has already been sent.
+// BindJSON membaca dan memvalidasi body. Jika false, response sudah dikirim.
 func BindJSON(c *gin.Context, dst any) bool {
 	if err := c.ShouldBindJSON(dst); err != nil {
 		response.ValidationError(c, gin.H{"body": err.Error()})
@@ -19,7 +19,7 @@ func BindJSON(c *gin.Context, dst any) bool {
 	return true
 }
 
-// ParamID reads a path parameter in the form of a positive ID.
+// ParamID membaca path parameter berupa ID positif.
 func ParamID(c *gin.Context, name string) (uint64, bool) {
 	id, err := strconv.ParseUint(c.Param(name), 10, 64)
 	if err != nil || id == 0 {

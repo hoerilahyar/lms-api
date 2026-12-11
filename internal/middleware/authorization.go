@@ -3,6 +3,8 @@ package middleware
 import (
 	"slices"
 
+	"github.com/hoerilahyar/lms-api/internal/audit"
+
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
 
@@ -33,6 +35,10 @@ func RequirePermission(db *gorm.DB, code string) gin.HandlerFunc {
 			return
 		}
 		if !allowed {
+			audit.Record(db.WithContext(c.Request.Context()), audit.Entry{
+				Action:      audit.ActionAccessDenied,
+				Description: "Missing permission: " + code,
+			})
 			response.Error(c, apperror.ErrPermissionDenied)
 			return
 		}

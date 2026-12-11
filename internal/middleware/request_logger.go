@@ -29,6 +29,9 @@ func RequestLogger() gin.HandlerFunc {
 			fields = append(fields, "query", query)
 		}
 
+		if userID := c.GetUint64(UserIDKey); userID != 0 {
+			fields = append(fields, "user_id", userID)
+		}
 		if len(c.Errors) > 0 {
 			fields = append(fields, "error", c.Errors.String())
 		}

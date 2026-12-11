@@ -1,4 +1,4 @@
-// Package response menyeragamkan bentuk JSON seluruh endpoint.
+// The response package standardizes the JSON format across all endpoints.
 package response
 
 import (
@@ -40,12 +40,12 @@ func Created(c *gin.Context, message string, data any) {
 	c.JSON(http.StatusCreated, Response{Success: true, Message: message, Data: data})
 }
 
-// Error memetakan error apa pun ke AppError, lalu menghentikan request.
+// Maps any error to an AppError, then terminates the request.
 func Error(c *gin.Context, err error) {
 	write(c, err, nil)
 }
 
-// ValidationError sama dengan Error, ditambah detail kesalahan input.
+// ValidationError is the same as Error, with the addition of input error details.
 func ValidationError(c *gin.Context, details any) {
 	write(c, apperror.ErrValidation, details)
 }
@@ -53,7 +53,7 @@ func ValidationError(c *gin.Context, details any) {
 func write(c *gin.Context, err error, details any) {
 	appErr := apperror.Map(err)
 
-	// Penyebab error 5xx dicatat oleh RequestLogger, tidak dikirim ke client.
+	// The cause of a 5xx error is logged by RequestLogger and is not sent to the client.
 	if appErr.HTTPStatus >= http.StatusInternalServerError {
 		_ = c.Error(err)
 	}
@@ -64,4 +64,8 @@ func write(c *gin.Context, err error, details any) {
 		Message: appErr.Message,
 		Errors:  details,
 	})
+}
+
+func Paginated(c *gin.Context, message string, data any, meta *Meta) {
+	c.JSON(http.StatusOK, Response{Success: true, Message: message, Data: data, Meta: meta})
 }

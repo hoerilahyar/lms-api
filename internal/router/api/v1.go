@@ -3,6 +3,7 @@ package api
 import (
 	"github.com/gin-gonic/gin"
 	"github.com/hoerilahyar/lms-api/internal/config"
+	"github.com/hoerilahyar/lms-api/internal/modules/activity_log"
 	"github.com/hoerilahyar/lms-api/internal/modules/auth"
 	"github.com/hoerilahyar/lms-api/internal/modules/permission"
 	"github.com/hoerilahyar/lms-api/internal/modules/role"
@@ -20,6 +21,7 @@ func RoutesV1(
 	cfg *config.Config) {
 
 	auth.RegisterRoutes(r, db, cfg)
+	activity_log.RegisterRoutes(r, db, cfg)
 
 	role.RegisterRoutes(r, db, cfg)
 	permission.RegisterRoutes(r, db, cfg)

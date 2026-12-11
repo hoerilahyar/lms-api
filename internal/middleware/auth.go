@@ -3,6 +3,8 @@ package middleware
 import (
 	"strings"
 
+	"github.com/hoerilahyar/lms-api/internal/audit"
+
 	"github.com/gin-gonic/gin"
 	"github.com/golang-jwt/jwt/v5"
 	"gorm.io/gorm"
@@ -57,6 +59,10 @@ func Authenticate(db *gorm.DB, secret []byte) gin.HandlerFunc {
 		c.Set(UserEmailKey, claims.Subject)
 		c.Set(UserRolesKey, claims.Roles)
 		c.Set(PermissionsKey, claims.Permissions)
+
+		if actor := audit.ActorFrom(c.Request.Context()); actor != nil {
+			actor.UserID, actor.Email = claims.UserID, claims.Subject
+		}
 
 		c.Next()
 	}
